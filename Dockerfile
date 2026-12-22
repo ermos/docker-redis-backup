@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.23-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
 WORKDIR /app
 
@@ -19,7 +19,10 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o /redis-backup .
 
 # Final stage
-FROM alpine:3.20
+FROM alpine:3.23
+
+# Apply security updates newer than the base image
+RUN apk upgrade --no-cache
 
 # Install ca-certificates for HTTPS and tzdata for timezone support
 RUN apk add --no-cache ca-certificates tzdata
